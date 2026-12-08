@@ -1,0 +1,7 @@
+{
+  "accuracy": 0.8535,
+  "macro_f1": 0.6724,
+  "misroutes_per_1000": 146.5,
+  "n_train": 16000,
+  "n_test": 4000
+}

@@ -1,0 +1,64 @@
+{
+  "n_complaints": 20000,
+  "desk_mix": [
+    {
+      "desk": "Bank and transfers",
+      "count": 1972,
+      "share": 0.0986
+    },
+    {
+      "desk": "Cards",
+      "count": 1800,
+      "share": 0.09
+    },
+    {
+      "desk": "Credit reporting",
+      "count": 12086,
+      "share": 0.6043
+    },
+    {
+      "desk": "Debt collection",
+      "count": 2189,
+      "share": 0.1094
+    },
+    {
+      "desk": "Mortgage",
+      "count": 664,
+      "share": 0.0332
+    },
+    {
+      "desk": "Other lending",
+      "count": 295,
+      "share": 0.0148
+    },
+    {
+      "desk": "Student loan",
+      "count": 617,
+      "share": 0.0308
+    },
+    {
+      "desk": "Vehicle loan",
+      "count": 377,
+      "share": 0.0188
+    }
+  ],
+  "majority_desk": "Credit reporting",
+  "majority_baseline_accuracy": 0.6043,
+  "narrative_length_chars": {
+    "median": 790,
+    "p99": 4826
+  },
+  "share_containing_XXXX": 0.8495,
+  "n_sharing_first_60_chars": 5174,
+  "n_sharing_first_60_chars_case_insensitive": 5319,
+  "most_common_first_60": "In accordance with the Fair Credit Reporting act. The List o",
+  "most_common_first_60_count": 400,
+  "split": {
+    "seed": 42,
+    "test_size": 0.2,
+    "stratified_by": "desk",
+    "n_train": 16000,
+    "n_test": 4000
+  },
+  "interpretation": "Always predicting 'Credit reporting' already scores 0.604 accuracy, so any router accuracy must be read against that baseline -- and macro-F1 (equal weight per desk) is needed to see performance on the small desks at all."
+}
