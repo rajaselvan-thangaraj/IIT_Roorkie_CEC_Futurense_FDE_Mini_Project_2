@@ -1,0 +1,97 @@
+"""Single llm_call() wrapper for all providers (brief: one config place).
+
+Provider + model are read from the environment (config cell equivalent):
+    LLM_PROVIDER   google | groq | openrouter        (default: google)
+    LLM_MODEL      model id on that provider         (required except google)
+    GOOGLE_API_KEY / GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY
+
+Check each provider's limits screen on Day 1 and set LLM_MODEL to a model
+its free tier actually offers -- free-tier names/limits change.
+
+Every attempt (including any manual retry by the caller) increments
+CALL_COUNT. There are deliberately NO automatic retries here, so the
+call budget in the brief is never spent silently.
+"""
+import os
+
+import requests
+
+CALL_COUNT = 0
+
+PROVIDER = os.environ.get("LLM_PROVIDER", "google").lower()
+# Brief's pack-time default; override with LLM_MODEL if your free tier differs.
+MODEL = os.environ.get("LLM_MODEL", "gemini-2.5-flash-lite")
+TEMPERATURE = 0.0  # classification: deterministic, parseable output
+TIMEOUT_SECONDS = 60
+
+
+def _api_key() -> str:
+    env_names = {
+        "google": ["GOOGLE_API_KEY", "GEMINI_API_KEY"],
+        "groq": ["GROQ_API_KEY"],
+        "openrouter": ["OPENROUTER_API_KEY"],
+    }
+    if PROVIDER not in env_names:
+        raise ValueError(f"LLM_PROVIDER must be one of {list(env_names)}, got {PROVIDER!r}")
+    for name in env_names[PROVIDER]:
+        if os.environ.get(name):
+            return os.environ[name]
+    raise RuntimeError(
+        f"No API key found for provider {PROVIDER!r} "
+        f"(looked for {', '.join(env_names[PROVIDER])}). Set it in your shell "
+        "environment or a local .env file -- never commit a real key."
+    )
+
+
+def llm_call(prompt: str, max_tokens: int = 32) -> str:
+    """Send one prompt to the configured provider; return the raw reply text."""
+    global CALL_COUNT
+    key = _api_key()  # no key -> no call made -> budget not spent
+    CALL_COUNT += 1  # count the attempt before sending, whatever happens
+
+    if PROVIDER == "google":
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{MODEL}:generateContent"
+        )
+        r = requests.post(
+            url,
+            params={"key": key},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": TEMPERATURE, "maxOutputTokens": max_tokens},
+            },
+            timeout=TIMEOUT_SECONDS,
+        )
+    elif PROVIDER == "groq":
+        r = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={
+                "model": MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": TEMPERATURE,
+                "max_tokens": max_tokens,
+            },
+            timeout=TIMEOUT_SECONDS,
+        )
+    else:  # openrouter (use a model id ending in :free)
+        r = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={
+                "model": MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": TEMPERATURE,
+                "max_tokens": max_tokens,
+            },
+            timeout=TIMEOUT_SECONDS,
+        )
+
+    if r.status_code != 200:
+        raise RuntimeError(f"{PROVIDER} error {r.status_code} (call #{CALL_COUNT}): {r.text[:500]}")
+
+    data = r.json()
+    if PROVIDER == "google":
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+    return data["choices"][0]["message"]["content"]
