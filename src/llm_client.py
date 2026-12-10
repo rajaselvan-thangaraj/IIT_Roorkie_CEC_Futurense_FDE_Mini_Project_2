@@ -13,8 +13,25 @@ CALL_COUNT. There are deliberately NO automatic retries here, so the
 call budget in the brief is never spent silently.
 """
 import os
+from pathlib import Path
 
 import requests
+
+
+def _load_dotenv() -> None:
+    """Load repo-root .env (if present) into the environment, shell wins."""
+    env_path = Path(__file__).resolve().parents[1] / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
+_load_dotenv()
 
 CALL_COUNT = 0
 
