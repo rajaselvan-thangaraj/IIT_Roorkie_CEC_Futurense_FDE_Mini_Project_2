@@ -36,8 +36,17 @@ _load_dotenv()
 CALL_COUNT = 0
 
 PROVIDER = os.environ.get("LLM_PROVIDER", "google").lower()
-# Brief's pack-time default; override with LLM_MODEL if your free tier differs.
-MODEL = os.environ.get("LLM_MODEL", "gemini-2.5-flash-lite")
+# Provider-specific model env wins (e.g. OPENROUTER_MODEL), then shared
+# LLM_MODEL, then the brief's pack-time Google default. Switching provider
+# in .env is then a one-line change (LLM_PROVIDER=...).
+_MODEL_ENV = {"google": "GOOGLE_MODEL", "groq": "GROQ_MODEL", "openrouter": "OPENROUTER_MODEL"}
+MODEL = (
+    os.environ.get(_MODEL_ENV.get(PROVIDER, "LLM_MODEL"))
+    or os.environ.get("LLM_MODEL")
+    # NOTE: pack-time default gemini-2.5-flash-lite now returns NOT_FOUND for
+    # new users; the API directs to gemini-3.5-flash-lite (verified 2026-12-10).
+    or ("gemini-3.5-flash-lite" if PROVIDER == "google" else "")
+)
 TEMPERATURE = 0.0  # classification: deterministic, parseable output
 TIMEOUT_SECONDS = 60
 
@@ -64,6 +73,12 @@ def llm_call(prompt: str, max_tokens: int = 32) -> str:
     """Send one prompt to the configured provider; return the raw reply text."""
     global CALL_COUNT
     key = _api_key()  # no key -> no call made -> budget not spent
+    if not MODEL:
+        raise RuntimeError(
+            f"No model configured for provider {PROVIDER!r}. Set LLM_MODEL (or "
+            f"{_MODEL_ENV.get(PROVIDER, 'LLM_MODEL')}) in .env to a free-tier "
+            "model id from that provider's model list."
+        )
     CALL_COUNT += 1  # count the attempt before sending, whatever happens
 
     if PROVIDER == "google":
