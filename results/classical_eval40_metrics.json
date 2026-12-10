@@ -1,0 +1,8 @@
+{
+  "router": "classical TF-IDF+logreg (C2 config)",
+  "accuracy": 0.675,
+  "macro_f1": 0.6177,
+  "misroutes_per_1000": 325.0,
+  "n_correct": 27,
+  "n_eval": 40
+}

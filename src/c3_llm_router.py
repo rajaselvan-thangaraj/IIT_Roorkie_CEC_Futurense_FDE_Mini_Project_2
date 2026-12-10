@@ -1,6 +1,10 @@
 """Task C3 -- LLM router on your personal eval-40 (needs your learner ID).
 
-    python src/c3_llm_router.py --learner-id <YOUR_ID>
+    python src/c3_llm_router.py --learner-id <YOUR_ID_OR_REGISTERED_EMAIL>
+
+(The programme team directed this learner to use their registered email
+in place of a learner ID; pass it only on the command line / env, never
+commit it.)
 
 Draws eval-40 with the pack's tools/make_eval40.py (seeded by learner ID,
 5 complaints per desk from eval_pool.csv -- the pool itself is never read
@@ -81,7 +85,7 @@ def smoke_test() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--learner-id", required=False, help="Required for the scored eval-40 run")
+    ap.add_argument("--learner-id", required=False, help="Required for the scored eval-40 run (learner ID, or registered email if the programme team directed that)")
     ap.add_argument("--smoke-test", action="store_true", help="1 call on a sample complaint (key check only)")
     args = ap.parse_args()
 
