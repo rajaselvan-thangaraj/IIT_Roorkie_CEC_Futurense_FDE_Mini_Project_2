@@ -1,0 +1,33 @@
+{
+  "baseline_stratified": {
+    "accuracy": 0.8535,
+    "macro_f1": 0.6724
+  },
+  "top_confused_pairs_unordered": {
+    "Credit reporting <-> Debt collection": 200,
+    "Cards <-> Credit reporting": 84,
+    "Bank and transfers <-> Cards": 53,
+    "Credit reporting <-> Mortgage": 36,
+    "Credit reporting <-> Vehicle loan": 34,
+    "Bank and transfers <-> Credit reporting": 28,
+    "Credit reporting <-> Other lending": 23,
+    "Credit reporting <-> Student loan": 17
+  },
+  "stratified_split_leakage": {
+    "groups_straddling_train_test": 460,
+    "narratives_in_straddling_groups": 3838
+  },
+  "grouped_resplit_same_baseline_config": {
+    "accuracy": 0.8653,
+    "macro_f1": 0.6786,
+    "n_train": 15613,
+    "n_test": 4387,
+    "note": "GroupShuffleSplit test mix is not desk-stratified, so its accuracy is not directly comparable (see printed mix)."
+  },
+  "stratified_grouped_resplit_same_baseline_config": {
+    "accuracy": 0.855,
+    "macro_f1": 0.6821,
+    "n_test": 4001,
+    "note": "Desk mix preserved and first-60 groups intact -- the like-for-like comparison vs the stratified split."
+  }
+}

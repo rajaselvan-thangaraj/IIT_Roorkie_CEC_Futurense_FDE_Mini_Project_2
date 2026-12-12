@@ -48,7 +48,7 @@ MODEL = (
     or ("gemini-3.5-flash-lite" if PROVIDER == "google" else "")
 )
 TEMPERATURE = 0.0  # classification: deterministic, parseable output
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 120  # provider slowdowns/timeouts seen 2026-12-12; a timed-out attempt still counts
 
 
 def _api_key() -> str:

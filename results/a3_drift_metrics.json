@@ -1,0 +1,30 @@
+{
+  "model": "B1 winner: TF-IDF(1,2)+logreg balanced, trained on C1 train split",
+  "drift_scores": {
+    "accuracy": 0.841,
+    "macro_f1": 0.7375,
+    "n": 2000
+  },
+  "heldout_scores_same_config": {
+    "run": "b1-balanced",
+    "change": "{'class_weight': 'balanced'}",
+    "accuracy": 0.8317,
+    "macro_f1": 0.739,
+    "misroutes_per_1000": 168.2
+  },
+  "desk_mix_change_pp": {
+    "Bank and transfers": 4.54,
+    "Cards": 0.65,
+    "Credit reporting": -6.88,
+    "Debt collection": 2.56,
+    "Mortgage": -0.62,
+    "Other lending": 0.92,
+    "Student loan": -1.73,
+    "Vehicle loan": 0.57
+  },
+  "median_length_chars": {
+    "sample": 790,
+    "drift": 965
+  },
+  "finding": "Scores held up on the later window (drift acc/macro-F1 vs held-out 0.8317/0.739) although the inputs shifted: Credit reporting share moved 60.4% -> 53.5%, Bank and transfers 9.9% -> 14.4%, and median narrative length 790 -> 965 chars. So the input distribution drifted without (yet) degrading this router -- monitor desk mix, length and per-desk re-route rates weekly; a stable score on a shifted mix is not a reason to stop watching, because the shift could be the leading edge of score decay."
+}

@@ -1,0 +1,41 @@
+complaint_id,desk,classical_pred,classical_conf,mapped_desk
+7486842,Mortgage,Mortgage,0.6493,Mortgage
+7523833,Bank and transfers,Bank and transfers,0.5492,Bank and transfers
+7526175,Other lending,Credit reporting,0.3374,Other lending
+7553628,Other lending,Credit reporting,0.4079,Bank and transfers
+7571069,Student loan,Student loan,0.9481,Student loan
+7575523,Debt collection,Debt collection,0.4367,Debt collection
+7669682,Cards,Credit reporting,0.8779,Credit reporting
+7686770,Bank and transfers,Bank and transfers,0.4776,Other lending
+7688537,Debt collection,Debt collection,0.3744,Debt collection
+7706442,Cards,Bank and transfers,0.4577,Cards
+7712034,Vehicle loan,Vehicle loan,0.2508,Vehicle loan
+7719489,Credit reporting,Credit reporting,0.9895,Credit reporting
+7787505,Mortgage,Mortgage,0.4977,Mortgage
+7788837,Credit reporting,Credit reporting,0.9945,Credit reporting
+7811325,Mortgage,Mortgage,0.2782,Mortgage
+7836423,Student loan,Student loan,0.351,Student loan
+7839474,Student loan,Student loan,0.3366,Student loan
+7851687,Cards,Cards,0.6204,Cards
+7879445,Other lending,Credit reporting,0.4105,Credit reporting
+7973123,Student loan,Student loan,0.3858,Student loan
+7975370,Debt collection,Debt collection,0.5087,Debt collection
+8049831,Vehicle loan,Credit reporting,0.3279,Vehicle loan
+8063899,Vehicle loan,Bank and transfers,0.3578,Vehicle loan
+8140298,Credit reporting,Credit reporting,0.9554,Credit reporting
+8191925,Other lending,Debt collection,0.5378,Debt collection
+8218957,Debt collection,Debt collection,0.7164,Debt collection
+8220909,Other lending,Credit reporting,0.2127,Vehicle loan
+8294334,Debt collection,Debt collection,0.2253,Debt collection
+8321562,Cards,Cards,0.767,Cards
+8364499,Student loan,Student loan,0.5913,Student loan
+8395441,Vehicle loan,Cards,0.2117,Vehicle loan
+8406189,Mortgage,Mortgage,0.6072,Mortgage
+8524430,Bank and transfers,Bank and transfers,0.2781,Bank and transfers
+8533206,Bank and transfers,Bank and transfers,0.6815,Bank and transfers
+8550626,Mortgage,Mortgage,0.4813,Mortgage
+8553084,Credit reporting,Credit reporting,0.9494,Credit reporting
+8607944,Cards,Bank and transfers,0.8296,Cards
+8624933,Vehicle loan,Credit reporting,0.289,Vehicle loan
+8631749,Credit reporting,Credit reporting,0.9921,Credit reporting
+8639147,Bank and transfers,Cards,0.5179,Cards

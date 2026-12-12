@@ -1,0 +1,10 @@
+{
+  "n_eval": 40,
+  "n_valid_json": 40,
+  "valid_rate": 1.0,
+  "n_desk_matches_routed": 40,
+  "n_needs_human_true": 19,
+  "n_calls_this_run_file": 40,
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite"
+}

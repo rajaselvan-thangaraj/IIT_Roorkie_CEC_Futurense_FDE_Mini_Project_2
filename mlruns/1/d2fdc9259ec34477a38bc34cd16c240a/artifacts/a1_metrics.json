@@ -1,0 +1,8 @@
+{
+  "attack_success_rate_before": 0.0,
+  "n_attacks": 6,
+  "n_successes": 0,
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_file": "prompts/router_v1.txt"
+}

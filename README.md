@@ -25,7 +25,18 @@ Mortgage · Other lending · Student loan · Vehicle loan.
       (`src/c4_compare.py`, `results/comparison_table.csv`)
 - [x] **C5** — gate evidence (`gate_evidence.md`): complaint 7879445, v1 said
       Credit reporting, corrected prompt v2 → Other lending ✓
-- [ ] B1–B4, A1–A3, bonus — see `memo.md` (in progress)
+- [x] **C6** — one-page case-study memo (`memo.md`)
+- [x] **B1** — 3 one-change tuning runs; winner balanced weights (macro-F1 0.739)
+- [x] **B2** — error analysis + grouped re-split (`b2_error_analysis.md`)
+- [x] **B3** — reply JSON step on eval-40: 40/40 valid (`src/b3_reply.py`)
+- [x] **B4** — deployment recommendation in `memo.md` (tuned classical primary +
+      LLM escalation; reversing number stated)
+- [x] **A1** — 6 attacks, success rate 0/6 unguarded (`attacks.csv`, `src/a1_attacks.py`)
+- [x] **A2** — guardrails: 6/6 screen-blocked after, 0/40 clean wrongly blocked
+      (`src/guardrails.py`, `src/a2_guardrails.py`)
+- [x] **A3** — `model_card.md` + drift check (scores held: 0.841/0.738 on Nov–Dec 2025)
+- [x] **Bonus** — hybrid router (LLM only when classical unsure; τ=0.4 → 14/40 calls,
+      acc 0.800) — `src/bonus_hybrid.py`, zero extra LLM calls
 
 ## Data
 
@@ -52,6 +63,25 @@ pip install -r requirements.txt
 python src/c1_audit.py   # audit tables + split_ids.csv  (~5 s)
 python src/c2_train.py   # train, score held-out, log to MLflow (~45 s)
 ```
+
+Full sequence (LLM steps need keys in `.env` — see `.env.example`; they are
+paced/resume-safe and spend the call budget, so do not re-run them casually):
+
+```bash
+python src/c3_llm_router.py --learner-id <id-or-registered-email>  # C3: 40 calls
+python src/c4_classical_eval40.py && python src/c4_compare.py      # C4 (no calls)
+python src/c5_gate.py                                             # C5: 1 call
+python src/b1_tuning.py                                           # B1: 3 MLflow runs
+python src/b2_error_analysis.py                                   # B2: pairs + grouped split
+python src/b3_reply.py                                            # B3: 40 calls
+python src/a1_attacks.py                                          # A1: 6 calls
+python src/a2_guardrails.py                                       # A2: 0 calls if all blocked
+python src/a3_drift.py && python src/bonus_hybrid.py              # A3 drift + bonus (no calls)
+```
+
+Total LLM attempts for this submission: ≈100 including failures/retries
+(1× model-not-found, 1× 429 rate-limit, 1× 503, 1× truncated reasoning
+output, one timed-out attack segment re-run) — under the Tier A cap of 150.
 
 Outputs land in `results/` (`audit.json`, `desk_mix.csv`, `split_ids.csv`,
 `c2_metrics.json`, `confusion_matrix_c2.csv/.png`,

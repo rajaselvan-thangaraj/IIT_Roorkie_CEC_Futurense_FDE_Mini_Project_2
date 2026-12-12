@@ -1,0 +1,82 @@
+{
+  "threshold_grid": [
+    {
+      "threshold": 0.0,
+      "llm_calls_of_40": 0,
+      "accuracy": 0.675,
+      "macro_f1": 0.6177,
+      "misroutes_per_1000": 325.0
+    },
+    {
+      "threshold": 0.3,
+      "llm_calls_of_40": 7,
+      "accuracy": 0.725,
+      "macro_f1": 0.6761,
+      "misroutes_per_1000": 275.0
+    },
+    {
+      "threshold": 0.4,
+      "llm_calls_of_40": 14,
+      "accuracy": 0.8,
+      "macro_f1": 0.7685,
+      "misroutes_per_1000": 200.0
+    },
+    {
+      "threshold": 0.5,
+      "llm_calls_of_40": 21,
+      "accuracy": 0.8,
+      "macro_f1": 0.7755,
+      "misroutes_per_1000": 200.0
+    },
+    {
+      "threshold": 0.6,
+      "llm_calls_of_40": 26,
+      "accuracy": 0.8,
+      "macro_f1": 0.7755,
+      "misroutes_per_1000": 200.0
+    },
+    {
+      "threshold": 0.7,
+      "llm_calls_of_40": 30,
+      "accuracy": 0.8,
+      "macro_f1": 0.7755,
+      "misroutes_per_1000": 200.0
+    },
+    {
+      "threshold": 0.8,
+      "llm_calls_of_40": 32,
+      "accuracy": 0.8,
+      "macro_f1": 0.7755,
+      "misroutes_per_1000": 200.0
+    },
+    {
+      "threshold": 0.9,
+      "llm_calls_of_40": 34,
+      "accuracy": 0.825,
+      "macro_f1": 0.8005,
+      "misroutes_per_1000": 175.0
+    },
+    {
+      "threshold": 1.01,
+      "llm_calls_of_40": 40,
+      "accuracy": 0.825,
+      "macro_f1": 0.8005,
+      "misroutes_per_1000": 175.0
+    }
+  ],
+  "highlight_tau_0.4": {
+    "threshold": 0.4,
+    "llm_calls_of_40": 14,
+    "accuracy": 0.8,
+    "macro_f1": 0.7685,
+    "misroutes_per_1000": 200.0
+  },
+  "highlight_tau_0.9": {
+    "threshold": 0.9,
+    "llm_calls_of_40": 34,
+    "accuracy": 0.825,
+    "macro_f1": 0.8005,
+    "misroutes_per_1000": 175.0
+  },
+  "finding": "Most of the LLM's gain is captured cheaply: at tau=0.4 the hybrid reaches acc 0.8/macro-F1 0.7685 (vs LLM alone 0.825/0.8005, classical alone 0.675/0.6177) while calling the LLM for only 14/40 complaints (65% of calls saved); at tau=0.9 it equals the LLM alone with 34/40 calls. I.e. the LLM's value concentrates in complaints the classical model itself flags as uncertain, and confident classical predictions (mostly Credit reporting) rarely need a call. Caveat: n=40, threshold grid explored on the same 40 -- treat as a sizing estimate for a shadow trial, not a tuned production threshold. Confidence is also desk-skewed (classical confidence is highest on the majority desk), which is exactly the traffic where calls are least needed."
+}
