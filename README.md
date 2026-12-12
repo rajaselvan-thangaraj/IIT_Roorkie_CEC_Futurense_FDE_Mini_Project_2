@@ -15,10 +15,11 @@ Mortgage · Other lending · Student loan · Vehicle loan.
 - [x] **C1** — data audit + fixed-seed stratified 80/20 split (`src/c1_audit.py`)
 - [x] **C2** — TF-IDF + logistic-regression router, held-out metrics + confusion
       matrix logged to MLflow (`src/c2_train.py`)
-- [ ] C3 — LLM router on personal eval-40: scaffold ready (`src/c3_llm_router.py`,
-      `src/llm_client.py`, `prompts/router_v1.txt`, strict mapping rule); the scored
-      40-call run waits on learner ID + provider keys. Smoke-test the key with
-      `python src/c3_llm_router.py --smoke-test` (1 call, sample complaint).
+- [x] **C3** — LLM router (Google `gemini-3.5-flash-lite`, `prompts/router_v1.txt`)
+      on personal eval-40: accuracy 0.825, 0 unparseable, MLflow run
+      `c3-llm-router-v1`. OpenRouter fallback (`meta/muse-ember-1.1:free`) also
+      smoke-verified. Classical router scored on the same eval-40: 0.675
+      (`src/c4_classical_eval40.py`).
 - [ ] C4 — head-to-head comparison table + business observation
 - [ ] C5 — LLM task gate evidence
 - [ ] B1–B4, A1–A3, bonus — see `memo.md` (in progress)

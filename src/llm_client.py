@@ -69,7 +69,11 @@ def _api_key() -> str:
     )
 
 
-def llm_call(prompt: str, max_tokens: int = 32) -> str:
+def llm_call(prompt: str, max_tokens: int = 1024) -> str:
+    # Cap is 1024 (not 32): reasoning models (e.g. Muse Ember on OpenRouter)
+    # spend 150+ completion tokens thinking before the answer; a 32-token
+    # cap truncates them to empty content. Actual usage is billed/counted
+    # per token generated -- the cap is only a ceiling.
     """Send one prompt to the configured provider; return the raw reply text."""
     global CALL_COUNT
     key = _api_key()  # no key -> no call made -> budget not spent
@@ -125,5 +129,8 @@ def llm_call(prompt: str, max_tokens: int = 32) -> str:
 
     data = r.json()
     if PROVIDER == "google":
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    return data["choices"][0]["message"]["content"]
+        return data["candidates"][0]["content"]["parts"][0]["text"] or ""
+    # Empty content (e.g. reasoning exhausted the cap) -> "" so the caller
+    # records it verbatim and the mapping rule counts it UNPARSEABLE,
+    # instead of crashing mid-run and losing every completed call.
+    return data["choices"][0]["message"].get("content") or ""

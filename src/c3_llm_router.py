@@ -28,6 +28,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -87,6 +88,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--learner-id", required=False, help="Required for the scored eval-40 run (learner ID, or registered email if the programme team directed that)")
     ap.add_argument("--smoke-test", action="store_true", help="1 call on a sample complaint (key check only)")
+    ap.add_argument("--delay-seconds", type=float, default=4.2, help="Pacing between calls (Google free tier: 15 req/min on gemini-3.5-flash-lite, verified 2026-12-12). 0 disables.")
     args = ap.parse_args()
 
     if args.smoke_test:
@@ -99,11 +101,31 @@ def main() -> None:
     df = draw_eval40(args.learner_id)
     template_note = PROMPT_PATH.read_text()
 
-    rows, raw_records = [], []
-    with open(RAW_PATH, "w") as raw_fh:
+    # Resume support: a 429 (rate limit) mid-run must not waste the calls
+    # already spent. Completed complaint_ids are reloaded and skipped --
+    # never re-called. Delete llm_eval40_raw.jsonl to start a fresh run.
+    rows, raw_records, done_ids = [], [], set()
+    if RAW_PATH.exists():
+        for line in RAW_PATH.read_text().splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                raw_records.append(rec)
+                done_ids.add(rec["complaint_id"])
+                rows.append({k: rec[k] for k in ("complaint_id", "true_desk", "raw_response", "mapped_desk", "correct")})
+        if done_ids:
+            print(f"Resuming: {len(done_ids)} calls already saved, skipping those complaints.")
+    # Calls already spent in prior segment(s); +1 for the single 429 attempt
+    # that aborted segment 1 on 2026-12-12 (counted honestly, not hidden).
+    llm_client.CALL_COUNT = len(raw_records) + (1 if done_ids else 0)
+
+    with open(RAW_PATH, "a") as raw_fh:
         for _, r in df.iterrows():
+            if int(r["complaint_id"]) in done_ids:
+                continue
             prompt = build_prompt(str(r["narrative"]))
-            raw = llm_call(prompt)  # may raise -> stop, switch provider, resume is NOT attempted
+            raw = llm_call(prompt)  # may raise (e.g. 429) -> rerun to resume from saved records
+            if args.delay_seconds > 0:
+                time.sleep(args.delay_seconds)
             mapped = map_answer(raw)
             rec = {
                 "complaint_id": int(r["complaint_id"]),
@@ -124,10 +146,14 @@ def main() -> None:
     # Unparseable counts as wrong: score against a placeholder label.
     y_pred = out["mapped_desk"].fillna("UNPARSEABLE")
     acc = accuracy_score(out["true_desk"], y_pred)
-    macro_f1 = f1_score(out["true_desk"], y_pred, average="macro", labels=DESKS + ["UNPARSEABLE"], zero_division=0)
+    # Standard 8-desk macro-F1 (same definition as the classical router in
+    # C4). NOTE: the first logged run (2026-12-12) used labels=DESKS+
+    # ["UNPARSEABLE"] -> 0.7115; with 0 unparseable the 8-desk value is
+    # 0.8005. The C4 comparison table uses the 8-desk definition for both.
+    macro_f1 = f1_score(out["true_desk"], y_pred, average="macro", labels=DESKS, zero_division=0)
     metrics = {
         "accuracy": round(float(acc), 4),
-        "macro_f1_incl_unparseable_class": round(float(macro_f1), 4),
+        "macro_f1": round(float(macro_f1), 4),
         "misroutes_per_1000": round(float((1 - acc) * 1000), 1),
         "n_eval": int(len(out)),
         "n_unparseable": n_unparseable,

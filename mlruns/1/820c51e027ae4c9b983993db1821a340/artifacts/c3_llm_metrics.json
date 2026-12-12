@@ -1,0 +1,10 @@
+{
+  "accuracy": 0.825,
+  "macro_f1_incl_unparseable_class": 0.7115,
+  "misroutes_per_1000": 175.0,
+  "n_eval": 40,
+  "n_unparseable": 0,
+  "n_calls": 41,
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite"
+}
