@@ -1,0 +1,51 @@
+{
+  "eval40_same_40_complaints": {
+    "classical": {
+      "accuracy": 0.675,
+      "macro_f1": 0.6177,
+      "misroutes_per_1000": 325.0,
+      "n_correct": 27,
+      "n": 40
+    },
+    "llm": {
+      "accuracy": 0.825,
+      "macro_f1": 0.8005,
+      "misroutes_per_1000": 175.0,
+      "n_correct": 33,
+      "n": 40
+    }
+  },
+  "classical_heldout_natural_mix_4000": {
+    "accuracy": 0.8535,
+    "macro_f1": 0.6724,
+    "misroutes_per_1000": 146.5,
+    "n_train": 16000,
+    "n_test": 4000
+  },
+  "per_desk_correct_out_of_5_classical": {
+    "Bank and transfers": 4,
+    "Cards": 2,
+    "Credit reporting": 5,
+    "Debt collection": 5,
+    "Mortgage": 5,
+    "Other lending": 0,
+    "Student loan": 5,
+    "Vehicle loan": 1
+  },
+  "per_desk_correct_out_of_5_llm": {
+    "Bank and transfers": 3,
+    "Cards": 4,
+    "Credit reporting": 5,
+    "Debt collection": 5,
+    "Mortgage": 5,
+    "Other lending": 1,
+    "Student loan": 5,
+    "Vehicle loan": 5
+  },
+  "natural_mix_weighted_misroutes_per_1000_from_eval40": {
+    "classical": 103.6,
+    "llm": 69.3,
+    "warning": "per-desk rates from n=5 each -- very noisy; illustrative only. Classical held-out estimate on 4,000 natural-mix complaints (146.5/1000) is far more reliable for the classical router."
+  },
+  "business_observation": "On the balanced eval-40 the LLM roughly halves misroutes vs the classical router (175 vs 325 per 1,000), so fewer complaints would bounce through Halden's re-route queue -- but eval-40 over-weights small desks vs real traffic (Other lending is 12.5% of eval-40, 1.5% of real complaints), so the production queue saving will be smaller than the balanced gap suggests: weighting eval-40 per-desk errors by the real desk mix gives ~69 vs ~104 misroutes per 1,000 (n=5/desk, noisy), while the classical router's reliable natural-mix held-out rate is 146/1,000. Either way, ~1 in 7 complaints still needs re-routing, and Other lending is misrouted by both routers (classical 0/5, LLM 1/5) -- those customers wait longest, so the re-route queue needs a same-day sweep for predicted-Other-lending and low-confidence cases rather than assuming the queue has shrunk away."
+}

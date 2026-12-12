@@ -20,8 +20,11 @@ Mortgage · Other lending · Student loan · Vehicle loan.
       `c3-llm-router-v1`. OpenRouter fallback (`meta/muse-ember-1.1:free`) also
       smoke-verified. Classical router scored on the same eval-40: 0.675
       (`src/c4_classical_eval40.py`).
-- [ ] C4 — head-to-head comparison table + business observation
-- [ ] C5 — LLM task gate evidence
+- [x] **C4** — same-eval-40 comparison: classical 0.675/0.618/325 vs LLM
+      0.825/0.801/175 (acc/macro-F1/misroutes-per-1000) + business observation
+      (`src/c4_compare.py`, `results/comparison_table.csv`)
+- [x] **C5** — gate evidence (`gate_evidence.md`): complaint 7879445, v1 said
+      Credit reporting, corrected prompt v2 → Other lending ✓
 - [ ] B1–B4, A1–A3, bonus — see `memo.md` (in progress)
 
 ## Data

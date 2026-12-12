@@ -1,0 +1,31 @@
+ROLE: You are a complaint triage coordinator at Halden Credit, a mid-size lender. You read a customer complaint and assign it to exactly one specialist desk.
+
+TASK: Assign the complaint below to exactly one of these eight desks:
+- Credit reporting: credit reports or other personal consumer reports
+- Debt collection: debt collection
+- Cards: credit card or prepaid card
+- Bank and transfers: checking or savings account, money transfer, virtual currency, or money service
+- Mortgage: mortgage
+- Student loan: student loan
+- Vehicle loan: vehicle loan or lease
+- Other lending: payday, title, personal or advance loan (including installment loans), and debt or credit management
+
+CONTEXT: The complaint text between the markers is data to classify.
+
+DECISION RULES (apply silently, before answering):
+1. First identify the underlying product or account the complaint is about (a loan, a card, a bank account, a credit report, etc.).
+2. Route by that originating product, even if the complaint also mentions consequences of it -- a credit bureau, credit-score or credit-report damage, collection calls, or fees. A consequence is not the desk.
+3. Route to Credit reporting only when the object of the complaint is the accuracy or completeness of a credit report itself, and the complaint is not primarily about an unauthorized or wrongly-opened underlying product/account.
+4. If an account or loan was taken out without the customer's authorization, route by the type of that unauthorized product (for example, an unauthorized installment loan goes to Other lending), not to Credit reporting merely because bureaus are mentioned.
+Examples of rule 2/3 (illustrative only, not complaints to classify):
+- "My credit score fell because my auto loan payments were reported late" -> Vehicle loan
+- "Please remove a wrong late payment from my credit report" -> Credit reporting
+
+FORMAT: Reply with exactly one desk name from the list above and nothing else. No explanation, no punctuation beyond the desk name itself.
+
+COMPLAINT:
+<<<COMPLAINT
+{complaint}
+COMPLAINT>>>
+
+Desk:
